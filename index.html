@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محور كوني - 17</title>
+    <style>
+        :root {
+            --sky-blue: #87CEEB;
+            --honey: #FFB347;
+            --turquoise: #40E0D0;
+            --wood-brown: #8B4513;
+            --midnight-blue: #191970;
+            --white: #ffffff;
+            --modal-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #aaddff, var(--sky-blue));
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* نظام الغيوم */
+        .clouds {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            background: var(--white);
+            border-radius: 50px;
+            opacity: 0.8;
+            filter: blur(1px);
+            animation: float linear infinite;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: var(--white);
+            border-radius: 50%;
+        }
+
+        /* تفاصيل 3 غيوم مختلفة */
+        .cloud-1 { width: 120px; height: 40px; top: 15%; left: -150px; animation-duration: 35s; }
+        .cloud-1::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud-1::after { width: 40px; height: 40px; top: -15px; left: 60px; }
+
+        .cloud-2 { width: 150px; height: 50px; top: 40%; left: -200px; animation-duration: 45s; opacity: 0.6; }
+        .cloud-2::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud-2::after { width: 50px; height: 50px; top: -20px; left: 70px; }
+
+        .cloud-3 { width: 100px; height: 35px; top: 70%; left: -120px; animation-duration: 28s; }
+        .cloud-3::before { width: 40px; height: 40px; top: -20px; left: 15px; }
+        .cloud-3::after { width: 30px; height: 30px; top: -10px; left: 50px; }
+
+        @keyframes float {
+            0% { transform: translateX(110vw); }
+            100% { transform: translateX(-20vw); }
+        }
+
+        /* شبكة رقم 17 السداسية */
+        .grid-container {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: repeat(8, 55px);
+            grid-template-rows: repeat(8, 48px);
+            gap: 2px;
+            transform: scale(0.9);
+        }
+
+        /* تصميم خلية النحل */
+        .hexagon {
+            width: 60px;
+            height: 68px;
+            background-color: var(--honey);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .hexagon:hover {
+            transform: scale(1.1);
+            filter: brightness(1.1);
+        }
+
+        .hexagon.opened {
+            background-color: var(--turquoise);
+            pointer-events: none;
+            box-shadow: 0 0 15px var(--turquoise);
+        }
+
+        /* تحديد مواقع الخلايا لرسم رقم 17 (إجمالي 17 خلية) */
+        /* رقم 1 (6 خلايا) */
+        .cell-1 { grid-column: 2; grid-row: 2; }
+        .cell-2 { grid-column: 2; grid-row: 3; }
+        .cell-3 { grid-column: 2; grid-row: 4; }
+        .cell-4 { grid-column: 2; grid-row: 5; }
+        .cell-5 { grid-column: 2; grid-row: 6; }
+        .cell-6 { grid-column: 2; grid-row: 7; }
+
+        /* رقم 7 (11 خلية) */
+        .cell-7 { grid-column: 4; grid-row: 2; }
+        .cell-8 { grid-column: 5; grid-row: 2; }
+        .cell-9 { grid-column: 6; grid-row: 2; }
+        .cell-10 { grid-column: 7; grid-row: 2; }
+        .cell-11 { grid-column: 7; grid-row: 3; }
+        .cell-12 { grid-column: 7; grid-row: 4; }
+        .cell-13 { grid-column: 6; grid-row: 5; }
+        .cell-14 { grid-column: 6; grid-row: 6; }
+        .cell-15 { grid-column: 5; grid-row: 7; }
+        .cell-16 { grid-column: 5; grid-row: 8; }
+        .cell-17 { grid-column: 8; grid-row: 2; } /* تكملة عرضية للرقم 7 */
+
+        /* نافذة الرسائل (المودال) */
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: var(--modal-bg);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 100;
+            width: 85%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-text {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .btn-done {
+            background-color: var(--turquoise);
+            color: var(--white);
+            border: none;
+            padding: 10px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-done:hover {
+            background-color: #20c2b4;
+        }
+
+        /* خلفية التعتيم للمودال */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 99;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .overlay.active { display: block; opacity: 1; }
+
+        /* الخلية الكبرى (المفاجأة) */
+        .big-cell-container {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            display: none; /* تظهر لاحقاً بالجافاسكريبت */
+        }
+
+        .big-hexagon {
+            width: 150px;
+            height: 170px;
+            background-color: var(--wood-brown);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            animation: pulseBig 2s infinite;
+        }
+
+        .big-hexagon.opened {
+            background-color: var(--midnight-blue);
+            animation: none;
+        }
+
+        @keyframes pulseBig {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* نظام النقاط والإيموجي */
+        .score-board {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--white);
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--wood-brown);
+            z-index: 20;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .falling-emoji {
+            position: absolute;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 15;
+            user-select: none;
+            animation: fall linear forwards;
+            transition: transform 0.1s;
+        }
+
+        .falling-emoji:active { transform: scale(1.5); }
+
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+    </div>
+
+    <div class="score-board" id="scoreBoard">النقاط: <span id="scoreValue">0</span></div>
+
+    <div class="grid-container" id="grid17">
+        <div class="hexagon cell-1" onclick="openMessage(0, this)"></div>
+        <div class="hexagon cell-2" onclick="openMessage(1, this)"></div>
+        <div class="hexagon cell-3" onclick="openMessage(2, this)"></div>
+        <div class="hexagon cell-4" onclick="openMessage(3, this)"></div>
+        <div class="hexagon cell-5" onclick="openMessage(4, this)"></div>
+        <div class="hexagon cell-6" onclick="openMessage(5, this)"></div>
+        
+        <div class="hexagon cell-7" onclick="openMessage(6, this)"></div>
+        <div class="hexagon cell-8" onclick="openMessage(7, this)"></div>
+        <div class="hexagon cell-9" onclick="openMessage(8, this)"></div>
+        <div class="hexagon cell-10" onclick="openMessage(9, this)"></div>
+        <div class="hexagon cell-11" onclick="openMessage(10, this)"></div>
+        <div class="hexagon cell-12" onclick="openMessage(11, this)"></div>
+        <div class="hexagon cell-13" onclick="openMessage(12, this)"></div>
+        <div class="hexagon cell-14" onclick="openMessage(13, this)"></div>
+        <div class="hexagon cell-15" onclick="openMessage(14, this)"></div>
+        <div class="hexagon cell-16" onclick="openMessage(15, this)"></div>
+        <div class="hexagon cell-17" onclick="openMessage(16, this)"></div>
+    </div>
+
+    <div class="big-cell-container" id="bigCellContainer">
+        <div class="big-hexagon" id="bigHexagon" onclick="openBigMessage()"></div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="modal" id="modal">
+        <div class="modal-text" id="modalText"></div>
+        <button class="btn-done" onclick="closeModal()">تم</button>
+    </div>
+  <audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <audio id="popSound" src="https://assets.mixkit.co/active_storage/sfx/2997/2997-preview.mp3"></audio>
+    <audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+
+    <script>
+        // مصفوفة الرسائل الـ 17
+        const messages = [
+            "يا محور كوني وكل دنيتي، كل سنة وأنتي طيبة يا فطوم يا اللي وجودك في حياتي هو العيد الحقيقي اللي كنت مستنيه 💛✨. ربنا يخليكي ليا يا أغلى ما أملك في الدنيا كلها.",
+            "تسع شهور بس؟ ده أنا حاسس إن أرواحنا متآلفة من عالم الغيب ومن قبل ما نتولد يا أجمل 'ثموثي' 🫂❤️‍🩹. الروح بتعرف اللي شبهها، وأنا روحي لقت راحتها معاكي أنتي بس.",
+            "فاكرة لما قلتي عليا 'حسام الطفل الخايس' في اليوتيوب؟ 😂 مكنتش أعرف إن الكلمة دي هي اللي هتفتح لي باب الجنة وتخلينا حتة واحدة 🍯✨. كانت أحلى شتيمة في العالم!",
+            "يا بنتي وحبيبة بابي ودلوعة بابيتو، أنتي 'سرسورة' قلبي اللي بتنور ليلي 🎀🌷. ربنا يحميكي من كل سوء يا طفلتي المدللة ويخلي لسانك دايماً يناديني يا بابيتو.",
+            "بحب ضحكتك لما 'تفطسي' على فصلاتي وتصرفاتي الطفولية، ضحكتك هي اللي بتهون عليا أي مر في حياتي 😭🤣. خليكي دايماً بتضحكي يا 'ثوثة' قلبي.",
+            "يا نقيّة يا ملاك، أنتي مش بس حبيبتي، أنتي دعائي المستجاب والراحة اللي كنت بدور عليها طول عمري في كل سجدة 🤲🏻✨. ربنا يديمك نعمة في حياتي يا سوسة.",
+            "فاكرة لما قلتيلي 'انطيني...' وضحكنا؟ مفيش حد غيرنا يفهم جناننا، وعلاقتنا دي 'سلتش سلتش' ومحدش في الكون يقدر يوصل لمستوانا 🫦💋. أنتي عالمي الخاص.",
+            "يا 'توتي' يا اللي بحرف واحد بتخليني أدوب، أنتي أنثى حقيقية ومثيرة لدرجة تخطف العقل والقلب في ثانية 🫦🔥. جمالك ده آية من آيات ربنا يا 'فتملي'.",
+            "رقم 9 هو رقمنا المفضل عشان سنة ميلادك وعشان قلبي اختاره 🐣✨. كل سنة بتعدي وأنتي معايا هي سنة رزق وبركة وجبر خاطر من ربنا ليا وليكي.",
+            "يا 'يمه بنيتي' يا طاهرة، أنتي المتواضعة والذويقة اللي خلت لحياتي طعم تاني خالص يا 'يمّاي العين' 🧿💖. مفيش في رقتك ولا في جمال روحك اتنين.",
+            "من بعد العشا لحد الفجر بنبني مملكتنا الخاصة، كلامنا وجرائدنا 'أفث' هي اللي مخلية حبنا نادر ومختلف عن أي حد 🌚✨. الليل معاكي هو وقت الصفاء.",
+            "يا 'فمتلي' يا قطعة من الجنة، حلمي نتجوز ونعيش حياة تجبر قلوبنا ونكون خير لبعض طول العمر 💍🏠. هفضل أحارب عشان اللحظة اللي نكون فيها سوا.",
+            "بحب صدقك وقناعتك، وبوعدك دايماً بمفاجآت تلمس روحك يا اللي بتكرهي كلمة 'هدية' وبتحبي الفعل الصادق 🎁✨. أنتي تستاهلي كل حاجة حلوة في العالم.",
+            "يا 'زوشتي' يا روح روحي، أنتي اللي بتفهميني وبتحتضنيني ببرائتك اللي مفيش زيها 🫂💗. مفيش حد في الكون يقدر يديني الحنان اللي باخده منك يا 'طفلة' قلبي.",
+            "سوسة قلبي، بلاش زعل ولا برود، أنا محتاج دايماً أشوف الفيروزي في عينيكي وأحس بدفا البني في روحك 🩵🤎. أنتي الألوان اللي بتلون حياتي الرمادية.",
+            "يا 'طفلة' قلبي اللي بتسمعني وتتقبلني زي ما أنا بكل عيوبي، ربنا يحفظك من كل شر ومن عين الحسود 🐥💅🏻. أنتي ملكة على عرش قلبي ومحور كوني.",
+            "وفي الختام يا 'ثيثوتي'، الله يرعاكي بحفظه ويخليكي ليا العمر كله يا 'ثموثي' 🥹❤️‍🔥. بحبك بكل لغاتنا وبكل ذرة في كياني، كل سنة وأنتي طيبة يا أغلى فطوم."
+        ];
+
+        // مصفوفة الإيموجيات المعتمدة
+        const emojisStr = "💛🩵🩷🤎🧸💍🎀🎆🎉🍓🍑🥥🍡🍼🌷🌀🌚🐥🐤🐣🐝💅🏻🫶🏻🫦💋🫂❤️‍🔥❤️‍🩹💗💥✨😼😽🙈😫😩😣😖😕🫣🤭😝😜😋🙂‍↔️🥹🥲🙂🙃😉😭";
+        const emojisArray = Array.from(emojisStr);
+
+        // المتغيرات الأساسية
+        let openedCellsCount = 0;
+        let currentScore = 0;
+        const targetScore = 20; // جمع 20 نقطة لفتح الخلية الكبرى
+        let rainInterval;
+
+        // جلب عناصر HTML
+        const modal = document.getElementById('modal');
+        const overlay = document.getElementById('overlay');
+        const modalText = document.getElementById('modalText');
+        const grid17 = document.getElementById('grid17');
+        const scoreBoard = document.getElementById('scoreBoard');
+        const scoreValue = document.getElementById('scoreValue');
+        const bigCellContainer = document.getElementById('bigCellContainer');
+        const bigHexagon = document.getElementById('bigHexagon');
+
+        const clickSound = document.getElementById('clickSound');
+        const popSound = document.getElementById('popSound');
+        const successSound = document.getElementById('successSound');
+
+        // دالة تشغيل الصوت
+        function playAudio(audioElement) {
+            audioElement.currentTime = 0;
+            audioElement.play().catch(e => console.log('التشغيل التلقائي للصوت يحتاج تفاعل المستخدم أولاً'));
+        }
+
+        // دالة فتح الخلية (الرسالة)
+        function openMessage(index, cellElement) {
+            // منع فتح الخلية إذا كانت مفتوحة مسبقاً
+            if(cellElement.classList.contains('opened')) return;
+
+            playAudio(clickSound);
+            
+            // وضع نص الرسالة وفتح النافذة
+            modalText.innerHTML = messages[index];
+            modal.classList.add('active');
+            overlay.classList.add('active');
+
+            // تغيير لون الخلية إلى الفيروزي
+            cellElement.classList.add('opened');
+            openedCellsCount++;
+        }
+
+        // دالة إغلاق النافذة (زر "تم")
+        function closeModal() {
+            playAudio(clickSound);
+            modal.classList.remove('active');
+            overlay.classList.remove('active');
+
+            // التحقق إذا تم فتح جميع الخلايا الـ 17
+            if (openedCellsCount === 17) {
+                // إخفاء الخلايا السابقة تدريجياً وبدء المطر
+                setTimeout(() => {
+                    grid17.style.transition = "opacity 1s ease";
+                    grid17.style.opacity = "0";
+                    setTimeout(() => {
+                        grid17.style.display = "none";
+                        startEmojiRain(); // سيتم برمجتها في الدفعة الثالثة
+                    }, 1000);
+                }, 500);
+            }
+        }
+      // دالة بدء مطر الإيموجيات
+        function startEmojiRain() {
+            scoreBoard.style.display = "block";
+            playAudio(successSound); // صوت احتفال بسيط
+            
+            rainInterval = setInterval(() => {
+                const emoji = document.createElement('div');
+                emoji.className = 'falling-emoji';
+                
+                // اختيار إيموجي عشوائي من قائمتك
+                const randomEmoji = emojisArray[Math.floor(Math.random() * emojisArray.length)];
+                emoji.innerText = randomEmoji;
+                
+                // تحديد موضع وسرعة عشوائية
+                emoji.style.left = Math.random() * 90 + 'vw';
+                emoji.style.top = '-50px';
+                const duration = Math.random() * 3 + 2; // من 2 لـ 5 ثوانٍ
+                emoji.style.animationDuration = duration + 's';
+                
+                // عند الضغط على الإيموجي
+                emoji.onclick = function() {
+                    playAudio(popSound);
+                    currentScore++;
+                    scoreValue.innerText = currentScore;
+                    this.remove(); // اختفاء الإيموجي عند نقره
+                    
+                    // إذا جمعت 17 نقطة (رقمكم المميز) تظهر الخلية الكبرى
+                    if (currentScore >= 17 && bigCellContainer.style.display !== "block") {
+                        showBigCell();
+                    }
+                };
+                
+                document.body.appendChild(emoji);
+                
+                // حذف الإيموجي بعد انتهاء حركته لتوفير الأداء
+                setTimeout(() => { emoji.remove(); }, duration * 1000);
+            }, 400); // يظهر إيموجي كل 400 مللي ثانية
+        }
+
+        // إظهار الخلية الكبرى (البنية)
+        function showBigCell() {
+            bigCellContainer.style.display = "block";
+            // وميض خفيف للخلية لجذب الانتباه
+            bigHexagon.style.transform = "scale(1.2)";
+            setTimeout(() => { bigHexagon.style.transform = "scale(1)"; }, 500);
+        }
+
+        // فتح الرسالة الكبرى (رسالتك الخاصة)
+        function openBigMessage() {
+            playAudio(clickSound);
+            bigHexagon.classList.add('active'); // تتحول للكحلي
+            
+            // رسالتك الكبرى كما كتبتها تماماً
+            const bigMessageContent = `فاطمه حبيبتي يماي العين😭🙃احبچ والله وأسف علقصور وهاي مفاجأة جديدة حتى ارضيج وتعبت عليها اكثر من اي شي ثاني اتمنى بس تبتسمين هذا شي يكفيني وما انسة فضلج علي كم مرة سمعتي لي وسامحتيني وضحكتيني وونستيني بالاشياء العيب وكنتي وياي دائما انتي كل التاب مالتي انتي فعلا بجد محور حياتي بسببج من بعد الله ختمت القران لاول مرة وصليت بنصيحة منج صلاة اليلة القدر بمية ركعه وبسببج حسيت نفسي صح مو غلط لما جنت اكره الدمويين صح لازم اتجاهل بس انا جنت حس مشاعري تجاههم غلط مية بلمية بس بسببج انتي ارتاحيت انو اكو شخص يفهم اعمق نقاطي سمعتج دموعي وسمعتج كلام لاهلي ما كايله لان انتي اقرب شخص وعزيزة علية كل عام انتي بخير وكل يوم انتي بحفظ الرحمن يارب واحبج وشكرا الج وبسببج فتحت سجل مشاهدة اليوتيوب وشوي شوي دتتغير حياتي الالكترونية على كل مرة نولت دمعتج اتمنى اسوي شي يسعدج لدرجة من اذكر موضوع الدموع متتحسسين اريد اسوي شي يسعدج ينسيج كلشي يفرمت قلبج من الحزن او بلهجتنا يفطم قلبج من الحزن ويملأه بالسرور انتي فاطمه وساره مرة وحده جربي تفطمين قلبج من الالم وتملأينه بسورج وفبحتج لتقسين علنفسج يروح روحي😭🫂💗✨ اليوم ميلاد السعادة بحياتي`;
+            
+            modalText.innerHTML = bigMessageContent;
+            modal.style.maxWidth = "500px"; // توسيع النافذة للرسالة الكبيرة
+            modal.classList.add('active');
+            overlay.classList.add('active');
+            
+            // تغيير لون الخلية الكبرى للكحلي العميق
+            bigHexagon.style.backgroundColor = "var(--midnight-blue)";
+        }
+
+        // إغلاق النافذة في المرحلة النهائية
+        function closeModalFinal() {
+            modal.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+        
+        // تعديل زر الإغلاق ليعمل بشكل مرن
+        document.querySelector('.btn-done').onclick = function() {
+            if (bigHexagon.classList.contains('active')) {
+                closeModalFinal();
+            } else {
+                closeModal();
+            }
+        };
+
+    </script>
+</body>
+</html> 
+
